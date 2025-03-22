@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.hide_arrow_input::-webkit-outer-spin-button,
+.hide_arrow_input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.hide_arrow_input {
+  -moz-appearance: textfield;
+}
+/*--------- button loader --------*/
+.btn_form_loader {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  position: relative;
+  animation: rotate 1s linear infinite;
+  display: block;
+  margin: 0 auto;
+}
+.black-btn-style:hover .btn_form_loader::before{
+  border-color:#2c2c2c;
+}
+.btn_form_loader::before {
+  content: "";
+  box-sizing: border-box;
+  position: absolute;
+  inset: 0px;
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  animation: prixClipFix 2s linear infinite ;
+}
+
+@keyframes rotate {
+  100%   {transform: rotate(360deg)}
+}
+
+@keyframes prixClipFix {
+    0%   {clip-path:polygon(50% 50%,0 0,0 0,0 0,0 0,0 0)}
+    25%  {clip-path:polygon(50% 50%,0 0,100% 0,100% 0,100% 0,100% 0)}
+    50%  {clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,100% 100%,100% 100%)}
+    75%  {clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0 100%,0 100%)}
+    100% {clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0 100%,0 0)}
+}
+/*--------- button loader --------*/
+.error_span{
+  font-size: 12px;
+  margin: 0 5px;
+  color: rgb(255, 75, 75);
+}
+
+.has-error{
+  border: 1px solid rgb(255, 75, 75) !important;
+}
