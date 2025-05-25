@@ -12,7 +12,7 @@
     <link href="https://spruko.com/demo/tailwind/xintra/dist/assets/libs/flatpickr/flatpickr.min.css" rel="stylesheet">
     <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
     <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}" >
-    @vite(['resources/css/app.css'])
+    {{-- @vite(['resources/css/app.css']) --}}
     
     @stack('css') 
 </head>

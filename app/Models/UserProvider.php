@@ -16,6 +16,7 @@ class UserProvider extends Model
         'provider_id',
         'provider_token',
         'provider',
+        'expires_at'
     ];
 
     public function user()

@@ -8,7 +8,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ __('Admin Panel') }} - @yield('title', __('Home'))</title>
     <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}" >
-    @vite(['resources/css/app.css'])
+    {{-- @vite(['resources/css/app.css']) --}}
     
     @stack('css') 
 </head>

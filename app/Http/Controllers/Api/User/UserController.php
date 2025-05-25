@@ -22,14 +22,29 @@ class UserController extends Controller
 
         $user = $request->user();
         
+        $hasFacebook = $user->userProviders()->where('provider', 'facebook')->exists();
+
+        if (!$hasFacebook) {
+           return response()->json([
+                'status' => false,
+                'message' => __('connect you facebook account first')
+            ], 400);
+        }
+
         $access_token = $user->userProviders()->where('provider', 'facebook')->first()->provider_token;
 
         $facebookApi = new FacebookGraphAPI();
 
-        $userData = $facebookApi->connectToFacebook('/me/accounts', [
+        $endpointData = [
             'fields' => 'id,name,picture,access_token',
             'access_token' => $access_token,
-        ]);
+            'limit' => 20
+        ];
+        if (!empty($request->next)) {
+            $endpointData = array_merge($endpointData, ['after' => $request->next]);
+        }
+
+        $userData = $facebookApi->connectToFacebook('/me/accounts', $endpointData);
         
         if (isset($userData['data']) && !empty($userData['data'])) {
             $pages = [];
@@ -45,14 +60,17 @@ class UserController extends Controller
 
             return response()->json([
                 'status' => true,
-                'fbPages' => $pages
+                'fbPages' => $pages,
+                'paging' => $userData['paging']['cursors'] ?? null
             ]);
         }
 
         return response()->json([
-            'status' => false,
-            'message' => __('someting_wrong')
+            'status' => true,
+            'fbPages' => [],
+            'paging' => null
         ]);
+        
 
     }
 

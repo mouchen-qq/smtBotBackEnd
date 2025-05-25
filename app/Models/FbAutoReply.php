@@ -9,7 +9,24 @@ class FbAutoReply extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'post_replies', 'comment_replies', 'active'];
+    protected $fillable = [
+        'user_id',
+        'account_id',
+        'name',
+        'post_replies',
+        'comment_replies',
+        'like_comment',
+        'enable_replies',
+        'delay_between_replies',
+        'delay_between_replies_value',
+        'delay_between_replies_selected',
+        'active'
+    ];
+
+    public function account()
+    {
+        return $this->belongsTo(Account::class);
+    }
 
     public function posts()
     {
@@ -24,5 +41,10 @@ class FbAutoReply extends Model
     public function replies()
     {
         return $this->hasMany(FbAutoReplyReply::class);
+    }
+    
+    public function settings()
+    {
+        return $this->hasMany(FbAutoReplySetting::class);
     }
 }

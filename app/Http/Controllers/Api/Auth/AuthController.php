@@ -41,7 +41,8 @@ class AuthController extends Controller
             
             return response()->json([
                 'token' => $user->createToken('auth_token')->plainTextToken,
-                'role' => $user->getRoleNames()->first()
+                'role' => $user->getRoleNames()->first(),
+                'message' => __('account created successfully'),
             ]);
         }
 

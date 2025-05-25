@@ -18,6 +18,11 @@ return new class extends Migration
             $table->string('name');
             $table->enum('post_replies', ['all', 'specific'])->default('all');
             $table->enum('comment_replies', ['all', 'specific'])->default('all');
+            $table->boolean('like_comment')->default(false);
+            $table->boolean('enable_replies')->default(false);
+            $table->boolean('delay_between_replies')->default(false);
+            $table->string('delay_between_replies_value')->nullable();
+            $table->string('delay_between_replies_selected')->nullable();
             $table->boolean('active')->default(true);
             $table->timestamps();
         });
@@ -42,6 +47,14 @@ return new class extends Migration
             $table->text('reply_text');
             $table->timestamps();
         });
+
+        Schema::create('fb_auto_reply_settings', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('fb_auto_reply_id')->constrained('fb_auto_replies')->onDelete('cascade');
+            $table->string('key');
+            $table->string('value');
+            $table->timestamps();
+        });
     }
 
     /**
@@ -49,6 +62,7 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::dropIfExists('fb_auto_reply_settings');
         Schema::dropIfExists('fb_auto_reply_replies');
         Schema::dropIfExists('fb_auto_reply_keywords');
         Schema::dropIfExists('fb_auto_reply_posts');

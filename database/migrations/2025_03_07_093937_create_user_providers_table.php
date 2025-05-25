@@ -17,6 +17,7 @@ return new class extends Migration
             $table->text('provider');
             $table->string('provider_id');
             $table->text('provider_token');
+            $table->dateTime('expires_at')->nullable();
             $table->timestamps();
         });
     }

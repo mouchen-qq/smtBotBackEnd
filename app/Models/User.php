@@ -52,7 +52,7 @@ class User extends Authenticatable implements HasMedia
     {
         return $this->hasMedia('user_avatar') 
             ? $this->getFirstMediaUrl('user_avatar') 
-            : asset('assets/images/default_profile_avatar.jpg');
+            : asset('assets/images/default_profile_avatar.png');
     }
 
     public function userProviders()
@@ -63,5 +63,10 @@ class User extends Authenticatable implements HasMedia
     public function accounts()
     {
         return $this->hasMany(Account::class, 'user_id', 'id');
+    }
+
+    public function fbAutoReplies()
+    {
+        return $this->hasMany(FbAutoReply::class, 'user_id', 'id');
     }
 }

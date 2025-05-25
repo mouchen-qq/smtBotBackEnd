@@ -33,4 +33,9 @@ class Account extends Model
         return $filter->apply($query);
     }
 
+    public function fbAutoReplies()
+    {
+        return $this->hasMany(FbAutoReply::class, 'account_id', 'id');
+    }
+
 }

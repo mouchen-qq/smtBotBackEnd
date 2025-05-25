@@ -55,7 +55,7 @@ class FacebookGraphAPI
 
         curl_close($ch);
 
-        Log::info(json_encode($response));
+        Log::info(['data' => $response]);
         return json_decode($response, true) ?? [];
     }
 }

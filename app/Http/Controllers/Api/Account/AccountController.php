@@ -69,6 +69,13 @@ class AccountController extends Controller
         $user = $request->user();
         $account = Account::where('tracking',$tracking)->first();
 
+        if (!$account) {
+            return response()->json([
+                'status' => false,
+                'message' => __('account not found')
+            ], 404);
+        }
+        
         $facebookApi = new FacebookGraphAPI();
 
         $access_token = $user->userProviders()->where('provider', 'facebook')->first()->provider_token;
@@ -77,12 +84,7 @@ class AccountController extends Controller
             'access_token' => $access_token,
         ]);
 
-        if (!$account) {
-            return response()->json([
-                'status' => false,
-                'message' => __('account not found')
-            ], 404);
-        }
+       
 
         return response()->json([
             'status' => true,
@@ -111,7 +113,6 @@ class AccountController extends Controller
             ], 400);
         }
 
-
         try {
 
             $facebookApi = new FacebookGraphAPI();
@@ -128,6 +129,13 @@ class AccountController extends Controller
                     'message' => __('something_wrong')
                 ], 400);
             }
+
+            //Subscribe to page
+            $subLink = $page_id.'/subscribed_apps';
+            $facebookApi->connectToFacebook($subLink, [
+                'subscribed_fields' => 'feed',
+                'access_token' => $access_token,
+            ], 'POST');
 
             $user->accounts()->create([
                 'tracking' => 'fb'.$page_id,
@@ -156,5 +164,31 @@ class AccountController extends Controller
 
     }
     
+    public function delete(Request $request, $id)
+    {
+        $user = $request->user();
+        $account = $user->accounts()->where('tracking',$id)->first();
+
+        if (!$account) {
+            return response()->json([
+                'status' => false,
+                'message' => __('account not found')
+            ], 404);
+        }
+
+        if ($account->user_id != $user->id) {
+            return response()->json([
+                'status' => false,
+                'message' => __('unauthorized')
+            ], 403);
+        }
+
+        $account->delete();
+
+        return response()->json([
+            'status' => true,
+            'message' => __('Account deleted successfully')
+        ]);
+    }
 
 }
