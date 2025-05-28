@@ -28,7 +28,7 @@ class AccountController extends Controller
         $accounts = Account::where('user_id', $user->id)
                         ->filter($this->filter)
                         ->latest()
-                        ->paginate();
+                        ->paginate(10);
 
         $data = $accounts->map(function($account) use ($user){
 
@@ -39,6 +39,7 @@ class AccountController extends Controller
                 'fields' => 'id,picture,access_token',
                 'access_token' => $access_token,
             ]);
+            
             
             return [
                 'tracking' =>  $account->tracking,
@@ -174,13 +175,6 @@ class AccountController extends Controller
                 'status' => false,
                 'message' => __('account not found')
             ], 404);
-        }
-
-        if ($account->user_id != $user->id) {
-            return response()->json([
-                'status' => false,
-                'message' => __('unauthorized')
-            ], 403);
         }
 
         $account->delete();

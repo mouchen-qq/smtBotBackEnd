@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
-
+use Illuminate\Cache\RateLimiting\Limit;
 use Schema;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,6 +25,26 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useBootstrap();
-        schema::defaultStringLength(191);
+
+        //ratelimited 
+        RateLimiter::for('facebook_replies', function ($job) {
+            $account = $account;
+
+            $seconds = 1;
+            if ($account->delay_between_replies) {
+               $delay = $account->delay_between_replies_value;
+                $unit = $account->delay_between_replies_selected;
+                
+                $seconds = match($unit) {
+                    'minutes' => $delay * 60,
+                    'hours' => $delay * 3600,
+                    default => $delay,
+                };
+            }
+            Log::info('get szaszas', ['all' => 'dezd']);
+
+            return Limit::perSeconds($seconds, 1);
+        });
+
     }
 }

@@ -76,6 +76,9 @@ class SocialController extends Controller
             'fb_exchange_token' => $token,
         ]);
 
+        logger()->debug('Facebook Token Exchange Response', ['response' => $response]);
+
+
         return $response['access_token'] ?? null;
     }
 

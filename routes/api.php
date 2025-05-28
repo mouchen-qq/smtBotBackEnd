@@ -55,8 +55,9 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
         Route::get('/', 'Api\FbAutoReply\FbAutoReplyController@index')->name('auto_reply_list');
         Route::get('/{id}', 'Api\FbAutoReply\FbAutoReplyController@show')->name('auto_reply_list.show');
         Route::post('/{id}', 'Api\FbAutoReply\FbAutoReplyController@update')->name('auto_reply_list.update');
-        Route::delete('/{id}', 'Api\FbAutoReply\FbAutoReplyController@update')->name('auto_reply_list.delete');
     });  
+    Route::post('/fb-auto-reply/{id}/active', 'Api\FbAutoReply\FbAutoReplyController@updateActiveStatus')->name('auto_reply_list.update.active');
+    Route::delete('/fb-auto-reply/{id}', 'Api\FbAutoReply\FbAutoReplyController@delete')->name('auto_reply_list.delete');
     Route::post('/fb-auto-reply/{tracking}/new', 'Api\FbAutoReply\FbAutoReplyController@create')->name('auto_reply_list.create');
 
     Route::get('{id}/FbPosts', 'Api\FbAutoReply\FbAutoReplyController@getFbPosts')->name('get_fb_page_posts');

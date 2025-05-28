@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\FbAutoReply;
 
+use App\Filters\FbAutoReply\FbAutoReplyFilter;
 use App\Models\FbAutoReply;
 use App\Models\FbAutoReplyKeyword;
 use App\Models\FbAutoReplyPost;
@@ -17,10 +18,12 @@ class FbAutoReplyController extends Controller
     protected $service;
     protected $filter;
     protected $facebookService;
+    protected $fbAutoReplyFilter;
 
-    public function __construct(FacebookApiService $facebookService)
+    public function __construct(FacebookApiService $facebookService,FbAutoReplyFilter $fbAutoReplyFilter)
     {   
         $this->facebookService = $facebookService;
+        $this->fbAutoReplyFilter = $fbAutoReplyFilter;
     }
 
     public function index(Request $request, $tracking)
@@ -36,6 +39,7 @@ class FbAutoReplyController extends Controller
         }
 
         $automations = FbAutoReply::where('user_id', $user->id)
+            ->filter($this->fbAutoReplyFilter)
             ->where('account_id', $account->id)
             ->with(['posts', 'keywords', 'replies'])
             ->latest()
@@ -54,7 +58,7 @@ class FbAutoReplyController extends Controller
         });
     
         return [
-            'has_automations' => $automations->isNotEmpty(),
+            'has_automations' => $account->fbAutoReplies->isNotEmpty(),
             'total' => $automations->total(),
             'data' => $data,
             'current_page' => $automations->currentPage(),
@@ -110,9 +114,11 @@ class FbAutoReplyController extends Controller
             }
         }
 
-        if (!empty($request->replies)) {
+        if (is_array($request->replies) && count($request->replies) > 0) {
             foreach ($request->replies as $reply) {
-                FbAutoReplyReply::create(['fb_auto_reply_id' => $autoReply->id, 'reply_text' => $reply]);
+                if (!empty($reply)) {
+                    FbAutoReplyReply::create(['fb_auto_reply_id' => $autoReply->id, 'reply_text' => $reply]);
+                }
             }
         }
 
@@ -243,9 +249,11 @@ class FbAutoReplyController extends Controller
         }
 
         FbAutoReplyReply::where('fb_auto_reply_id', $autoReply->id)->delete();
-        if (!empty($request->replies)) {
+        if (is_array($request->replies) && count($request->replies) > 0) {
             foreach ($request->replies as $reply) {
-                FbAutoReplyReply::create(['fb_auto_reply_id' => $autoReply->id, 'reply_text' => $reply]);
+                if (!empty($reply)) {
+                    FbAutoReplyReply::create(['fb_auto_reply_id' => $autoReply->id, 'reply_text' => $reply]);
+                }
             }
         }
 
@@ -264,6 +272,35 @@ class FbAutoReplyController extends Controller
             'status' => true,
             'message' => __('Automation updated successfully')
         ]);
+    }
+
+     public function delete(Request $request, $id)
+    {
+        $user = $request->user();
+        $automation = FbAutoReply::where('user_id', $user->id)->findOrFail($id);
+     
+        $automation->delete();
+
+        return response()->json([
+            'status' => true,
+            'message' => __('Auto reply deleted successfully')
+        ]);
+    }
+
+    public function updateActiveStatus(Request $request, $id)
+    {
+        $user = $request->user();
+        $automation = FbAutoReply::where('user_id', $user->id)->findOrFail($id);
+
+        $automation->update([
+            'active' => !$automation->active
+        ]);
+
+        return response()->json([
+            'status' => true,
+            'message' => __('Auto reply updated successfully')
+        ]);
+
     }
 
     public function getFbPosts(Request $request, $id)
