@@ -17,7 +17,6 @@ class ProcessFbAutoReply implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public $payload;
-    public $facebookApi;
 
     /**
      * Create a new job instance.
@@ -25,7 +24,6 @@ class ProcessFbAutoReply implements ShouldQueue
     public function __construct(array $payload)
     {
         $this->payload = $payload;
-        $this->facebookApi = new FacebookGraphAPI();
     }
 
     /**
@@ -34,6 +32,8 @@ class ProcessFbAutoReply implements ShouldQueue
     public function handle(): void
     {
         $data = $this->payload;
+        
+        //$facebookApi = new FacebookGraphAPI();
         $facebookPageId = $data['id'] ?? null;
         
         if (!$facebookPageId) return;
@@ -60,22 +60,14 @@ class ProcessFbAutoReply implements ShouldQueue
 
     private function isComment($commentValue, $pageId)
     {
-        // Must be a new comment (not edit/delete)
         if ($commentValue['verb'] !== 'add' || $commentValue['item'] !== 'comment') {
             return false;
         }
 
-        // Exclude comments from the page itself
         $commenterId = $commentValue['from']['id'] ?? null;
         if ($commenterId === $pageId || empty($commenterId)) {
             return false;
         }
-
-        // Optional: Exclude specific users (admins/bots)
-        // $excludedUsers = config('facebook.excluded_commenters', []);
-        // if (in_array($commenterId, $excludedUsers)) {
-        //     return false;
-        // }
 
         return true;
     }
