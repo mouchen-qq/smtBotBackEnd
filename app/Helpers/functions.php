@@ -1,13 +1,18 @@
 <?php
 
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 if (!function_exists('formatDate')) {
     function formatDate($dateString)
     {
-        $date = new DateTime($dateString);
-        return $date->format('d F \a\t H:i');
+        $locale = app()->getLocale();
+        Carbon::setLocale($locale);
+
+        $date = Carbon::parse($dateString);
+
+        return $date->translatedFormat('d F - H:i');
     }
 }
 

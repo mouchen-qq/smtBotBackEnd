@@ -11,7 +11,6 @@ use App\Models\FbAutoReplySetting;
 use App\Services\Core\Facebook\FacebookApiService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\Log;
 
 class FbAutoReplyController extends Controller
 { 
@@ -134,7 +133,7 @@ class FbAutoReplyController extends Controller
 
         return response()->json([
             'status' => true,
-            'message' => __('Automation created successfully')
+            'message' => __('Auto reply created successfully')
         ]);
         
 
@@ -161,7 +160,7 @@ class FbAutoReplyController extends Controller
         if (!$automation) {
             return response()->json([
                 'status' => false,
-                'message' => __('automation not found')
+                'message' => __('Auto reply not found')
             ], 404);
         }
 
@@ -270,7 +269,7 @@ class FbAutoReplyController extends Controller
 
         return response()->json([
             'status' => true,
-            'message' => __('Automation updated successfully')
+            'message' => __('Auto reply updated successfully')
         ]);
     }
 
