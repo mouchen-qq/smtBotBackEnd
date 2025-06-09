@@ -39,7 +39,6 @@ class ProcessFbComment implements ShouldQueue
 
         try {
         
-            Log::info('start job');
             $account = Account::find($this->accountId);
             if (!$account) return;
             
@@ -47,18 +46,12 @@ class ProcessFbComment implements ShouldQueue
 
             //  if (!$automation) continue;
             if (!$automation) {
-                Log::info('ProcessFbAutoReply: No automation found for post or page.', [
-                    'post_id' => $value['post_id'] ?? 'N/A',
-                    //'page_id' => $facebookPageId
-                ]);
                 return;
             }
 
             if ($automation->delay_between_replies) {
-                Log::info('with delay');
                 $this->processWithDelay($automation); 
             } else {
-                Log::info('with not');
                 $this->processComment($automation); 
             }
 
@@ -88,16 +81,7 @@ class ProcessFbComment implements ShouldQueue
         } else {
             $remainingTTL = Redis::ttl($lockKey);
             $releaseDelay = ($remainingTTL > 0) ? $remainingTTL : 5;
-
-            Log::info('cooment: Redis lock active, re-queuing job with delay.', [
-                'automation_id' => $automation->id,
-                'comment_id' => $this->commentData['comment_id'] ?? 'N/A',
-                'release_delay_seconds' => $releaseDelay
-            ]);
-            
-            Log::info('make release');
             $this->release($releaseDelay);
-            Log::info('after make realease');
         }
     }
 
